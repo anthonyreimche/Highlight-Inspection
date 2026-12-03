@@ -51,8 +51,10 @@ describe("its pass", () => {
     expect(passes[0].uniforms).toEqual([{ key: RAW_KEY, glslType: "float", default: 0 }]);
   });
 
-  it("undoes the baseline tone only where core applied it", () => {
+  it("undoes the baseline tone with core's own inverse, only where core applied it", () => {
     expect(passes[0].glsl).toMatch(/\buApplyBaseCurve\b/);
+    expect(passes[0].glsl).toContain("c = slUntone(c);");
+    expect(passes[0].helpers).toBeUndefined();
   });
 
   it("marks the camera's preview standing in for the RAW, so the view never inspects it", () => {

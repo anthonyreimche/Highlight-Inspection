@@ -7,20 +7,25 @@
 // counts its commits, so a test can tell that the extension never edits the
 // photo. setViewValues records each call, prewarmStages counts its calls and
 // the settings are a Map that tells its listeners of each write. The UI kit's
-// SegmentedControl is a row of buttons and its Select a native select.
+// SegmentedControl is a row of buttons, its Button a native button, its Select
+// a native select and its StatusButton a plain button marked as the kit's.
+// Core's Popover is a dialog drawn while open that keeps the props it was last
+// drawn with; its Esc and outside-press handling is core's, so a test calls its
+// onClose.
 
 import * as React from "react";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import type {
   CatalogPhoto,
   KeyActionContribution,
+  PopoverProps,
   ProcessingStageContribution,
   SafelightAPI,
   SegmentedControlProps,
   SelectProps,
   SettingsContribution,
   SlotContribution,
-  UITokens,
+  StatusButtonProps,
 } from "../../src/safelight";
 import { EXTENSION_ID } from "../../src/ids";
 
@@ -47,8 +52,9 @@ type FakeMembers = Pick<
 > & {
   settings: SafelightAPI["settings"];
   keybindings: Pick<SafelightAPI["keybindings"], "getBinding">;
+  components: Pick<SafelightAPI["components"], "Popover">;
   navigation: Pick<SafelightAPI["navigation"], "current">;
-  ui: Pick<SafelightAPI["ui"], "Field" | "SegmentedControl" | "Select" | "Stack" | "tokens" | "onEscape">;
+  ui: Pick<SafelightAPI["ui"], "Button" | "Field" | "Row" | "SegmentedControl" | "Select" | "Stack" | "StatusButton">;
   develop: Pick<SafelightAPI["develop"], "setViewValues" | "prewarmStages">;
   library: Pick<SafelightAPI["library"], "isRawName">;
   stores: { useDevelopStore: Store<DevelopSlice>; useCatalogStore: Store<CatalogSlice>; useUIStore: Store<UiSlice>; create: SafelightAPI["stores"]["create"] };
@@ -73,20 +79,11 @@ export interface Rig {
   nav: { module: string };
   /** Moves both: what navigation answers and the store whose change the view hears. */
   goTo(module: string): void;
-  /** How many onEscape handlers are held now. */
-  escapeHolders(): number;
-  /** Presses Escape: the newest holder gets it. */
-  pressEscape(): void;
+  /** The props the Popover was last drawn with, or null before it is drawn. */
+  popover(): PopoverProps | null;
   /** The labels of the undo steps the extension made. */
   commits: string[];
 }
-
-const TOKENS = {
-  textPrimary: "var(--color-text-primary)",
-  textMuted: "var(--color-text-muted)",
-  surface2: "var(--color-surface-2)",
-  border: "var(--color-border)",
-} as Partial<UITokens> as UITokens;
 
 export function photo(id: string, rawExposureBias?: number, filename = `${id}.RAF`): CatalogPhoto {
   return { id, filename, exif: rawExposureBias === undefined ? {} : { rawExposureBias } } as CatalogPhoto;
@@ -117,7 +114,7 @@ export function fakeApi(): Rig {
   const catalog = create<CatalogSlice>()(() => ({ photos: [photo("p1"), photo("p2", -0.72)] }));
   const ui = create<UiSlice>()(() => ({ activeModule: "develop" }));
   const nav = { module: "develop" };
-  const escapes: (() => void)[] = [];
+  let popoverProps: PopoverProps | null = null;
 
 
   function SegmentedControl({ value, onChange, options }: SegmentedControlProps) {
@@ -136,6 +133,19 @@ export function fakeApi(): Rig {
       { value, "aria-label": ariaLabel, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value) },
       (options ?? []).map((o) => React.createElement("option", { key: o.value, value: o.value }, o.label)),
     );
+  }
+
+  function StatusButton({ pressed, expanded, children, ...rest }: StatusButtonProps) {
+    return React.createElement(
+      "button",
+      { type: "button", ...rest, "data-status-button": "", "aria-pressed": pressed, "aria-expanded": expanded },
+      children,
+    );
+  }
+
+  function Popover(props: PopoverProps) {
+    popoverProps = props;
+    return props.open ? React.createElement("div", { role: "dialog", "aria-label": props.ariaLabel }, props.children) : null;
   }
 
   const members: FakeMembers = {
@@ -159,16 +169,15 @@ export function fakeApi(): Rig {
       },
     },
     keybindings: { getBinding: (id) => keys.find((k) => k.id === id)?.defaultCombo ?? "" },
+    components: { Popover },
     ui: {
+      Button: ({ variant: _variant, size: _size, active: _active, full: _full, ...rest }) => React.createElement("button", { type: "button", ...rest }),
       Field: ({ label, children }) => React.createElement("div", null, label, children),
       SegmentedControl,
       Select,
+      Row: ({ children }) => React.createElement("div", null, children),
       Stack: ({ children }) => React.createElement("div", null, children),
-      tokens: TOKENS,
-      onEscape: (handler) => {
-        escapes.push(handler);
-        return () => void escapes.splice(escapes.indexOf(handler), 1);
-      },
+      StatusButton,
     },
     navigation: { current: () => nav.module },
     develop: {
@@ -199,8 +208,7 @@ export function fakeApi(): Rig {
       nav.module = module;
       ui.setState({ activeModule: module });
     },
-    escapeHolders: () => escapes.length,
-    pressEscape: () => escapes.at(-1)?.(),
+    popover: () => popoverProps,
     commits,
   };
 }

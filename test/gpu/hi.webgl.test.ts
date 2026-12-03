@@ -2,9 +2,9 @@
 // this file into a SafeLight checkout and runs it under its headless
 // Chromium + SwiftShader rig). What the CPU suite cannot check:
 //  • core's stage contract takes the stage without a warning;
-//  • the copy of core's baseline tone is core's, and the pass, compiled with
-//    the host's namespacing, hands on the decode itself whether or not the
-//    photo's display transform keeps the baseline;
+//  • the pass, compiled with the host's namespacing, hands on the decode
+//    itself through core's slUntone whether or not the photo's display
+//    transform keeps the baseline;
 //  • the view drawn over the live view is the CPU model's (curve.ts), for
 //    every channel, both ranges' ends, a raised white level and the mark;
 //  • the camera's preview standing in for the RAW is never inspected;
@@ -13,7 +13,7 @@
 //    the thumbnails') draw the photo exactly as without the stage.
 
 import { describe, expect, it } from "vitest";
-import { BASELINE, baselineTone, inspect, whiteLevel, exponentFor, type Rgb } from "@hi/curve";
+import { inspect, whiteLevel, exponentFor, type Rgb } from "@hi/curve";
 import { EXTENSION_ID } from "@hi/ids";
 import { DEFAULT_PREFS, type Prefs } from "@hi/prefs";
 import { inspectionStage } from "@hi/stage";
@@ -21,7 +21,6 @@ import { viewValues } from "@hi/view";
 import { CURRENT_PROCESS_VERSION } from "@/catalog/process-version";
 import { checkStageContract } from "@/extensions/stage-validation";
 import type { ProcessingStageContribution } from "@/extensions/types";
-import { baselineTone as coreBaselineTone } from "@/rendering/baseline-tone";
 import type { ResolvedPipeline } from "@/extensions/pipelines";
 import type { WebGLRenderer, WebGLRendererOpts } from "@/rendering/webgl/renderer";
 import { OPEN_PROBE, floatImage, glHarness, identityParams, toHalf, withRenderer, type FloatImage } from "@/rendering/webgl/webgl.test-support";
@@ -97,11 +96,6 @@ const PROBE_BAG = { "hitest.probe.hiView": [1, 1, 1, 0] };
 describe("Highlight Inspection on the GPU", () => {
   it("passes core's stage contract without a warning", () => {
     expect(checkStageContract(inspectionStage(), EXTENSION_ID)).toMatchObject({ error: null, warnings: [] });
-  });
-
-  it("carries core's own baseline tone", () => {
-    for (let i = -20; i <= 140; i++) expect(baselineTone(i / 100)).toBeCloseTo(coreBaselineTone(i / 100), 12);
-    expect(Object.values(BASELINE)).toHaveLength(7);
   });
 
   it.each([

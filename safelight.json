@@ -1,7 +1,7 @@
 {
   "id": "highlight-inspection",
   "name": "Highlight Inspection",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Redraws the Develop canvas from the RAW data, not the camera's preview, with shadows and midtones dimmed and the top stops stretched, so you can see what each highlight holds before it clips. View one colour channel at a time and mark clipped pixels in red. A view aid only: it never reaches your edits or exports.",
   "author": "Anthony Reimche",
   "main": "dist/index.js",

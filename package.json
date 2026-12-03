@@ -1,7 +1,7 @@
 {
   "name": "safelight-highlight-inspection",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Highlight Inspection extension for Safelight: redraws the Develop canvas from the RAW data with the shadows dimmed and the top stops stretched, per channel, with clipped pixels marked.",
   "type": "module",
   "scripts": {

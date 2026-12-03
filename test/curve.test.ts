@@ -7,14 +7,13 @@ import {
   CLIP_LINEAR,
   FLOOR_STOPS,
   RANGES,
-  baselineTone,
   exponentFor,
   inspect,
-  untone,
   whiteLevel,
   type InspectView,
   type Rgb,
 } from "../src/curve";
+import * as curve from "../src/curve";
 
 const view = (over: Partial<InspectView> = {}): InspectView => ({
   channel: "all",
@@ -26,21 +25,9 @@ const view = (over: Partial<InspectView> = {}): InspectView => ({
 
 const grey = (v: number): Rgb => [v, v, v];
 
-describe("undoing the baseline tone", () => {
-  it("gives back the decoded value across the whole range", () => {
-    let worst = 0;
-    for (let i = 0; i <= 2000; i++) {
-      const x = i / 2000;
-      worst = Math.max(worst, Math.abs(untone(baselineTone(x)) - x));
-    }
-    expect(worst).toBeLessThan(1e-6);
-  });
-
-  it("holds white, passes headroom through and carries values below black on the curve's line", () => {
-    expect(baselineTone(1)).toBeCloseTo(1, 12);
-    expect(untone(1)).toBeCloseTo(1, 9);
-    expect(untone(1.65)).toBeCloseTo(1.65, 9);
-    expect(untone(baselineTone(-0.02))).toBeCloseTo(-0.02, 9);
+describe("the baseline tone", () => {
+  it("is left to core: the model carries no copy of it", () => {
+    expect(Object.keys(curve).filter((name) => /baseline|untone/i.test(name))).toEqual([]);
   });
 });
 

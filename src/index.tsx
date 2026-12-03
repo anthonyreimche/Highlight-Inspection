@@ -17,7 +17,6 @@ import { inDevelop, initView, stopView, viewStore } from "./view";
 
 export { EXTENSION_ID };
 
-// Null until activate() runs.
 let activeHost: SafelightAPI | null = null;
 
 export function activate(host: SafelightAPI): void {

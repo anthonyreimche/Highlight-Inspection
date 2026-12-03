@@ -24,7 +24,7 @@ export interface ViewedPhoto {
 }
 
 /** The stage's values for `prefs`, for `photo`. */
-export function viewValues(prefs: Prefs, photo: ViewedPhoto): Record<string, unknown> {
+export function viewValues(prefs: Prefs, photo: ViewedPhoto): Record<string, number | readonly number[]> {
   return {
     [qualified(VIEW_KEY)]: [
       CHANNEL_CODES[prefs.channel],

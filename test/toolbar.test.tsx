@@ -41,6 +41,22 @@ describe("the Inspect toggle", () => {
     expect(toggleButton().title).toBe("Highlight inspection (Shift+H): the RAW's top stops, with the shadows dimmed");
   });
 
+  it("is the kit's status-bar word, as its options trigger is", () => {
+    render(<InspectionToolbar />);
+    expect(toggleButton().hasAttribute("data-status-button")).toBe(true);
+    expect(optionsButton().hasAttribute("data-status-button")).toBe(true);
+    expect(optionsButton().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("sits beside its ▾ with hit boxes that touch, as core spaces its status words", () => {
+    render(<InspectionToolbar />);
+    // Each status word's hit box overhangs its layout box by 4 px a side, so two
+    // touch, and never overlap, 8 px apart: core's Fit and zoom stops (gap-2).
+    const pair = toggleButton().parentElement;
+    expect(pair?.contains(optionsButton())).toBe(true);
+    expect(pair?.style.gap).toBe("8px");
+  });
+
   it("follows the shortcut", () => {
     render(<InspectionToolbar />);
     act(() => rig.keys[0].handler());
@@ -69,27 +85,32 @@ describe("the options card", () => {
     expect(rig.develop.getState().paramBag).toEqual({});
   });
 
-  it("closes on Escape through the app's Escape stack, and gives the key back", () => {
+  it("is core's popover, opening above the pair of buttons", () => {
     render(<InspectionToolbar />);
-    expect(rig.escapeHolders()).toBe(0);
     fireEvent.click(optionsButton());
-    expect(rig.escapeHolders()).toBe(1);
-    act(() => rig.pressEscape());
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(rig.escapeHolders()).toBe(0);
+    expect(optionsButton().getAttribute("aria-expanded")).toBe("true");
+    const props = rig.popover();
+    expect(props).toMatchObject({ open: true, ariaLabel: "Highlight inspection options", placement: "top-end", width: 232 });
+    const anchor = props?.anchor?.current;
+    expect(anchor?.contains(toggleButton())).toBe(true);
+    expect(anchor?.contains(optionsButton())).toBe(true);
   });
 
-  it("closes on a press outside it, and stays open for one inside", () => {
-    render(
-      <div>
-        <InspectionToolbar />
-        <p>canvas</p>
-      </div>,
-    );
+  it("closes when the popover asks, as on Esc or a press outside it", () => {
+    render(<InspectionToolbar />);
     fireEvent.click(optionsButton());
-    fireEvent.pointerDown(screen.getByRole("dialog"));
-    expect(screen.queryByRole("dialog")).not.toBeNull();
-    fireEvent.pointerDown(screen.getByText("canvas"));
+    act(() => rig.popover()?.onClose());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(optionsButton().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("closes with its ✕ and with the ▾ that opened it", () => {
+    render(<InspectionToolbar />);
+    fireEvent.click(optionsButton());
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(optionsButton());
+    fireEvent.click(optionsButton());
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

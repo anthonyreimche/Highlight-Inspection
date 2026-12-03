@@ -7,7 +7,7 @@
 // one uniform, so turning it on builds no develop program: no dormantWhen,
 // which would leave it out and rebuild the program on the first toggle.
 
-import { INLINE_GLSL, PASS_GLSL, PASS_HELPERS } from "./glsl";
+import { INLINE_GLSL, PASS_GLSL } from "./glsl";
 import { RAW_KEY, STAGE_ID, VIEW_KEY } from "./ids";
 import type { ProcessingStageContribution } from "./safelight";
 
@@ -26,6 +26,6 @@ export function inspectionStage(id: string = STAGE_ID): ProcessingStageContribut
     presetScope: "per-image",
     glsl: INLINE_GLSL,
     uniforms: [{ key: VIEW_KEY, glslType: "vec4", default: [0, 0, 0, 0] }],
-    passes: [{ glsl: PASS_GLSL, helpers: PASS_HELPERS, uniforms: [{ key: RAW_KEY, glslType: "float", default: 0 }] }],
+    passes: [{ glsl: PASS_GLSL, uniforms: [{ key: RAW_KEY, glslType: "float", default: 0 }] }],
   };
 }
