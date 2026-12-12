@@ -63,12 +63,12 @@ describe("the manifest", () => {
   it("names the contributions' id and needs a build with view-only stages", () => {
     expect(EXTENSION_ID).toBe(manifest.id);
     expect(STAGE_ID.startsWith(`${manifest.id}.`)).toBe(true);
-    // api.library.isRawName.
-    expect(manifest.minAppVersion).toBe("3.2.9");
+    // api.library.isRawName (3.2.9) and api.i18n (3.2.11).
+    expect(manifest.minAppVersion).toBe("3.2.11");
   });
 
   it("says the same version as package.json", () => {
-    expect(manifest.version).toBe("1.0.1");
+    expect(manifest.version).toBe("1.1.0");
     expect(pkg.version).toBe(manifest.version);
   });
 

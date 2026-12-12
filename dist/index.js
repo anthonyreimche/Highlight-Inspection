@@ -142,7 +142,7 @@ function M(e = t) {
 }
 //#endregion
 //#region src/view.ts
-function ee(e, t) {
+function N(e, t) {
 	return {
 		[s(i)]: [
 			o[e.channel],
@@ -153,122 +153,130 @@ function ee(e, t) {
 		[s(a)]: +!!t.raw
 	};
 }
-function N(e) {
+function P(e) {
 	return {
 		raw: !!e && w.library.isRawName(e.filename),
 		rawExposureBias: e?.exif.rawExposureBias
 	};
 }
-var P = null, F = [];
-function I() {
-	if (!P) throw Error("[highlight-inspection] viewStore() called before activate()");
-	return P;
-}
+var F = null, I = [];
 function L() {
+	if (!F) throw Error("[highlight-inspection] viewStore() called before activate()");
+	return F;
+}
+function R() {
 	let e = w.stores.useDevelopStore.getState().photoId;
 	return e ? w.stores.useCatalogStore.getState().photos.find((t) => t.id === e) : void 0;
 }
-var R = "null";
-function z() {
-	let { on: e, prefs: t } = I().getState(), n = e ? ee(t, N(L())) : null, r = JSON.stringify(n);
-	r !== R && (R = r, w.develop.setViewValues(n));
+var z = "null";
+function B() {
+	let { on: e, prefs: t } = L().getState(), n = e ? N(t, P(R())) : null, r = JSON.stringify(n);
+	r !== z && (z = r, w.develop.setViewValues(n));
 }
-var B = 2e3, V = null, H = null;
-function U(e) {
+var V = 2e3, H = null, U = null;
+function W(e) {
 	if (typeof requestIdleCallback == "function") {
-		let t = requestIdleCallback(e, { timeout: B });
+		let t = requestIdleCallback(e, { timeout: V });
 		return () => cancelIdleCallback(t);
 	}
-	let t = setTimeout(e, B);
+	let t = setTimeout(e, V);
 	return () => clearTimeout(t);
 }
-function W() {
+function G() {
 	let e = w.stores.useDevelopStore.getState().photoId;
-	!H && e && e !== V && q() && (H = U(() => {
-		H = null;
+	!U && e && e !== H && J() && (U = W(() => {
+		U = null;
 		let e = w.stores.useDevelopStore.getState().photoId;
-		e && q() && (V = e, I().getState().on || w.develop.prewarmStages());
+		e && J() && (H = e, L().getState().on || w.develop.prewarmStages());
 	}));
 }
-function G() {
-	R = "null", P = w.stores.create((e, t) => ({
+function K() {
+	z = "null", F = w.stores.create((e, t) => ({
 		on: !1,
 		prefs: x(w.settings),
 		toggle: () => e({ on: !t().on })
 	}));
-	let e = P;
-	F = [
-		e.subscribe(z),
+	let e = F;
+	I = [
+		e.subscribe(B),
 		w.settings.onChange(() => e.setState({ prefs: x(w.settings) })),
 		w.stores.useDevelopStore.subscribe((t, n) => {
-			t.sourceSize !== n.sourceSize && e.getState().on && z(), t.photoId !== n.photoId && (e.getState().on && z(), W());
+			t.sourceSize !== n.sourceSize && e.getState().on && B(), t.photoId !== n.photoId && (e.getState().on && B(), G());
 		}),
 		w.stores.useUIStore.subscribe((e, t) => {
-			e.activeModule !== t.activeModule && W();
+			e.activeModule !== t.activeModule && G();
 		}),
 		w.stores.useCatalogStore.subscribe((t, n) => {
-			t.photos !== n.photos && e.getState().on && z();
+			t.photos !== n.photos && e.getState().on && B();
 		})
-	], W();
-}
-function K() {
-	for (let e of F) e();
-	F = [], H?.(), H = null, V = null, P?.getState().on && w.develop.setViewValues(null), P = null, R = "null";
+	], G();
 }
 function q() {
+	for (let e of I) e();
+	I = [], U?.(), U = null, H = null, F?.getState().on && w.develop.setViewValues(null), F = null, z = "null";
+}
+function J() {
 	return w.navigation.current() === "develop" && !!w.stores.useDevelopStore.getState().photoId;
 }
 //#endregion
 //#region src/Toolbar.tsx
-var J = Object.keys(_).map((e) => ({
-	value: e,
-	label: e === "all" ? _.all : _[e].charAt(0),
-	title: e === "all" ? "All channels, in colour" : `The ${_[e].toLowerCase()} channel, as grey`
-})), Y = 8, X = c.map((e) => ({
-	value: String(e),
-	label: b(e)
-}));
+var Y = {
+	all: "All channels, in colour",
+	red: "The red channel, as grey",
+	green: "The green channel, as grey",
+	blue: "The blue channel, as grey"
+}, X = 8;
 function Z(e) {
-	let { Button: t, Field: n, Row: r, SegmentedControl: i, Stack: a } = w.ui, o = I()((e) => e.prefs);
+	let { Button: t, Field: n, Row: r, SegmentedControl: i, Stack: a } = w.ui, o = L()((e) => e.prefs), s = w.i18n.useT(), l = Object.keys(_).map((e) => {
+		let t = s(_[e]);
+		return {
+			value: e,
+			label: e === "all" ? t : t.charAt(0),
+			title: s(Y[e])
+		};
+	}), u = c.map((e) => ({
+		value: String(e),
+		label: s(b(e))
+	}));
 	return /* @__PURE__ */ C.createElement(a, { gap: 8 }, /* @__PURE__ */ C.createElement(r, { justify: "flex-end" }, /* @__PURE__ */ C.createElement(t, {
 		variant: "ghost",
 		size: "sm",
-		"aria-label": "Close",
-		title: "Close",
+		"aria-label": s("Close"),
+		title: s("Close"),
 		onClick: e.onClose
-	}, "✕")), /* @__PURE__ */ C.createElement(n, { label: "Channel" }, /* @__PURE__ */ C.createElement(i, {
+	}, "✕")), /* @__PURE__ */ C.createElement(n, { label: s("Channel") }, /* @__PURE__ */ C.createElement(i, {
 		value: o.channel,
 		onChange: (e) => w.settings.set(h.channel, e),
-		options: J
-	})), /* @__PURE__ */ C.createElement(n, { label: "Range" }, /* @__PURE__ */ C.createElement(i, {
+		options: l
+	})), /* @__PURE__ */ C.createElement(n, { label: s("Range") }, /* @__PURE__ */ C.createElement(i, {
 		value: String(o.range),
 		onChange: (e) => w.settings.set(h.range, e),
-		options: X
+		options: u
 	})));
 }
 function Q() {
-	let e = I(), t = e((e) => e.on), r = e((e) => e.toggle), [i, a] = C.useState(!1), o = C.useCallback(() => a(!1), []), s = C.useRef(null), { StatusButton: c } = w.ui, { Popover: l } = w.components, u = w.keybindings.getBinding(n);
+	let e = L(), t = e((e) => e.on), r = e((e) => e.toggle), [i, a] = C.useState(!1), o = C.useCallback(() => a(!1), []), s = C.useRef(null), { StatusButton: c } = w.ui, { Popover: l } = w.components, u = w.keybindings.getBinding(n), d = w.i18n.useT();
 	return /* @__PURE__ */ C.createElement("span", {
 		ref: s,
 		style: {
 			display: "inline-flex",
 			alignItems: "center",
-			gap: Y
+			gap: X
 		}
 	}, /* @__PURE__ */ C.createElement(c, {
 		pressed: t,
 		onClick: r,
-		"aria-label": "Toggle highlight inspection",
-		title: `Highlight inspection${u ? ` (${u})` : ""}: the RAW's top stops, with the shadows dimmed`
-	}, "Inspect"), /* @__PURE__ */ C.createElement(c, {
+		"aria-label": d("Toggle highlight inspection"),
+		title: u ? d("Highlight inspection ({combo}): the RAW's top stops, with the shadows dimmed", { combo: u }) : d("Highlight inspection: the RAW's top stops, with the shadows dimmed")
+	}, d("Inspect")), /* @__PURE__ */ C.createElement(c, {
 		expanded: i,
 		onClick: () => a(!i),
-		"aria-label": "Highlight inspection options",
-		title: "Highlight inspection options"
+		"aria-label": d("Highlight inspection options"),
+		title: d("Highlight inspection options")
 	}, "▾"), /* @__PURE__ */ C.createElement(l, {
 		open: i,
 		onClose: o,
-		ariaLabel: "Highlight inspection options",
+		ariaLabel: d("Highlight inspection options"),
 		anchor: s,
 		placement: "top-end",
 		width: 232
@@ -277,8 +285,8 @@ function Q() {
 //#endregion
 //#region src/index.tsx
 var $ = null;
-function te(e) {
-	T(e), G(), $ = e, e.registerProcessingStage(M()), e.registerSlot({
+function ee(e) {
+	T(e), K(), $ = e, e.registerProcessingStage(M()), e.registerSlot({
 		id: r,
 		slot: "develop-toolbar",
 		component: Q
@@ -288,7 +296,7 @@ function te(e) {
 		category: "Develop",
 		defaultCombo: "Shift+H",
 		handler: () => {
-			q() && I().getState().toggle();
+			J() && L().getState().toggle();
 		}
 	}), e.registerSettings({
 		title: "Highlight Inspection",
@@ -301,18 +309,18 @@ function te(e) {
 		]
 	});
 }
-function ne() {
+function te() {
 	let e = $;
 	if (e) {
 		$ = null;
 		try {
-			K(), e.unregisterProcessingStage(t);
+			q(), e.unregisterProcessingStage(t);
 		} catch (e) {
 			console.warn("[highlight-inspection] deactivate failed:", e);
 		}
 	}
 }
 //#endregion
-export { e as EXTENSION_ID, te as activate, ne as deactivate };
+export { e as EXTENSION_ID, ee as activate, te as deactivate };
 
 //# sourceMappingURL=index.js.map

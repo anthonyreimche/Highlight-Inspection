@@ -51,6 +51,7 @@ type FakeMembers = Pick<
   "version" | "extensionId" | "react" | "registerProcessingStage" | "registerSlot" | "registerKeybinding" | "registerSettings" | "unregisterProcessingStage"
 > & {
   settings: SafelightAPI["settings"];
+  i18n: SafelightAPI["i18n"];
   keybindings: Pick<SafelightAPI["keybindings"], "getBinding">;
   components: Pick<SafelightAPI["components"], "Popover">;
   navigation: Pick<SafelightAPI["navigation"], "current">;
@@ -83,13 +84,24 @@ export interface Rig {
   popover(): PopoverProps | null;
   /** The labels of the undo steps the extension made. */
   commits: string[];
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
+
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 
 export function photo(id: string, rawExposureBias?: number, filename = `${id}.RAF`): CatalogPhoto {
   return { id, filename, exif: rawExposureBias === undefined ? {} : { rawExposureBias } } as CatalogPhoto;
 }
 
-export function fakeApi(): Rig {
+export function fakeApi({ language = "en", messages = {} as Record<string, string> } = {}): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const stages: ProcessingStageContribution[] = [];
   const unregistered: string[] = [];
   const slots: SlotContribution[] = [];
@@ -122,7 +134,7 @@ export function fakeApi(): Rig {
       "div",
       { role: "group" },
       options.map((o) =>
-        React.createElement("button", { key: o.value, type: "button", "aria-pressed": o.value === value, onClick: () => onChange(o.value) }, o.label),
+        React.createElement("button", { key: o.value, type: "button", title: o.title, "aria-pressed": o.value === value, onClick: () => onChange(o.value) }, o.label),
       ),
     );
   }
@@ -168,6 +180,13 @@ export function fakeApi(): Rig {
         return () => void settingListeners.delete(cb);
       },
     },
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     keybindings: { getBinding: (id) => keys.find((k) => k.id === id)?.defaultCombo ?? "" },
     components: { Popover },
     ui: {
@@ -210,6 +229,7 @@ export function fakeApi(): Rig {
     },
     popover: () => popoverProps,
     commits,
+    asked,
   };
 }
 
